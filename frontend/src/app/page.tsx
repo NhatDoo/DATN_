@@ -114,6 +114,22 @@ export default function HomePage() {
 
   function searchCourses(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setPage(1);
+    const search = query.trim();
+    const accessToken = localStorage.getItem("hocmo_access_token");
+    if (search && accessToken) {
+      const params = new URLSearchParams({ q: search, page: "1", limit: "1" });
+      void fetch(`${apiUrl}/courses?${params}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      }).then((response) => {
+        if (!response.ok) {
+          console.error("Không thể ghi nhận lượt tìm kiếm khóa học.");
+        }
+      }).catch((error: unknown) => {
+        console.error("Không thể ghi nhận lượt tìm kiếm khóa học.", error);
+      });
+    }
     document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
   }
 

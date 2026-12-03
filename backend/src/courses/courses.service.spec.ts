@@ -13,6 +13,54 @@ function makePaymentsService() {
 }
 
 describe('CoursesService recommendations', () => {
+  it('gives more weight to search terms the user repeats', async () => {
+    const candidates = [
+      {
+        id: 'matching-course',
+        title: 'Python for beginners',
+        description: '',
+        category: 'programming',
+        tags: [],
+        instructorId: 'python-instructor',
+        instructor: { id: 'python-instructor', name: 'Python Instructor' },
+        _count: { enrollments: 0 },
+      },
+      {
+        id: 'other-course',
+        title: 'Photography basics',
+        description: '',
+        category: 'photography',
+        tags: [],
+        instructorId: 'photo-instructor',
+        instructor: { id: 'photo-instructor', name: 'Photo Instructor' },
+        _count: { enrollments: 0 },
+      },
+    ];
+    const findManyCourse = vi.fn().mockResolvedValue(candidates);
+    const prisma = {
+      enrollment: { findMany: vi.fn().mockResolvedValue([]) },
+      activityEvent: {
+        findMany: vi.fn().mockResolvedValue([
+          { courseId: null, searchQuery: 'python', type: 'COURSE_SEARCH' },
+          { courseId: null, searchQuery: 'python', type: 'COURSE_SEARCH' },
+        ]),
+        groupBy: vi.fn().mockResolvedValue([]),
+        createMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      course: { findMany: findManyCourse },
+      courseReview: { groupBy: vi.fn().mockResolvedValue([]) },
+    } as unknown as PrismaService;
+    const service = new CoursesService(
+      prisma,
+      { resolvePublicImageUrls: vi.fn().mockResolvedValue(new Map()) } as unknown as MediaService,
+      makePaymentsService(),
+    );
+
+    const result = await service.recommendations('student-id', 1);
+
+    expect(result.items.map(({ id }) => id)).toEqual(['matching-course']);
+  });
+
   it('ranks related content using behavior, search, popularity, and quality while excluding enrollments', async () => {
     const candidates = [
       {

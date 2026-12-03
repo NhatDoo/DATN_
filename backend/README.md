@@ -40,7 +40,7 @@ Video nguồn được upload trực tiếp từ trình duyệt tới S3-compati
 - `GET /api/v1/courses/reviews/recent` trả về đánh giá mới trên các khóa học đang hiển thị.
 - `POST /api/v1/courses/:courseId/reviews` tạo/cập nhật đánh giá 1–5 sao và bình luận; chỉ học viên đã đăng ký được đánh giá.
 - `GET /api/v1/courses/:courseId` trả điểm trung bình, số lượt đánh giá và bình luận; tài liệu chỉ xuất hiện với học viên đã đăng ký hoặc giảng viên/quản trị viên.
-- `GET /api/v1/courses/recommendations/me?limit=12` xếp hạng theo hành vi, tìm kiếm, danh mục, thẻ kỹ năng, độ phổ biến và chất lượng đánh giá; khóa học đã đăng ký không xuất hiện.
+- `GET /api/v1/courses/recommendations/me?limit=12` xếp hạng theo lịch sử xem/học, từ khóa được tìm nhiều lần, danh mục, thẻ kỹ năng, độ phổ biến và chất lượng đánh giá; khóa học đã đăng ký không xuất hiện. Tìm kiếm trên trang chủ được ghi nhận khi người dùng đã đăng nhập.
 - `POST /api/v1/courses/:courseId/recommendation-click` ghi nhận lượt nhấp gợi ý.
 - `GET /api/v1/courses/recommendations/metrics` thống kê impressions/clicks/đăng ký/hoàn thành và tỷ lệ tương ứng (chỉ ADMIN).
 - `GET /api/v1/statistics/me` trả thống kê theo vai trò: học tập của học viên, hoạt động/doanh thu/đánh giá theo khóa học của giảng viên, hoặc số tài khoản/khóa học/online của ADMIN. Người dùng được tính online nếu có hoạt động trong 5 phút gần nhất.

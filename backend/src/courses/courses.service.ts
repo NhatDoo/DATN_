@@ -170,15 +170,23 @@ export class CoursesService {
       for (const tag of course.tags) addPreference(tagPreferences, tag.toLocaleLowerCase('vi'), weight);
       addPreference(instructorPreferences, course.instructorId, weight);
     }
-    const searchTerms = [
-      ...new Set(
-        userActivity
-          .flatMap(({ searchQuery }) =>
-            searchQuery?.toLocaleLowerCase('vi').split(/[^\p{L}\p{N}]+/u) ?? [],
-          )
-          .filter((term) => term.length >= 3),
-      ),
-    ].slice(0, 5);
+    const searchTermWeights = new Map<string, number>();
+    for (const { searchQuery } of userActivity) {
+      const terms = new Set(
+        searchQuery
+          ?.toLocaleLowerCase('vi')
+          .split(/[^\p{L}\p{N}]+/u)
+          .filter((term) => term.length >= 3) ?? [],
+      );
+      for (const term of terms) {
+        searchTermWeights.set(term, Math.min((searchTermWeights.get(term) ?? 0) + 1, 5));
+      }
+    }
+    const searchTerms = [...searchTermWeights.entries()]
+      .sort(([leftTerm, leftWeight], [rightTerm, rightWeight]) =>
+        rightWeight - leftWeight || leftTerm.localeCompare(rightTerm),
+      )
+      .slice(0, 10);
     const popularity = new Map<string, number>();
     for (const { courseId, _count } of popularityGroups) {
       if (courseId) popularity.set(courseId, _count._all);
@@ -215,7 +223,8 @@ export class CoursesService {
         const title = course.title.toLocaleLowerCase('vi');
         const description = course.description.toLocaleLowerCase('vi');
         const searchScore = searchTerms.reduce(
-          (score, term) => score + (title.includes(term) ? 4 : 0) + (description.includes(term) ? 2 : 0),
+          (score, [term, weight]) =>
+            score + ((title.includes(term) ? 4 : 0) + (description.includes(term) ? 2 : 0)) * weight,
           0,
         );
         const categoryScore = categoryPreferences.get(course.category.toLocaleLowerCase('vi')) ?? 0;
