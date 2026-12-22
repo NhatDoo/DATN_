@@ -1,0 +1,2 @@
+ALTER TABLE "Course"
+ADD COLUMN "certifications" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
